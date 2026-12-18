@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Workspace — Interactive UI/UX Demo</title>
+  <style>
+:root, [data-theme="dark"] {
+  --bg: #0b0c10;
+  --surface: #111319;
+  --surface-2: #161822;
+  --hover: #1a1d28;
+  --border: #1f222d;
+  --border-strong: #2c3142;
+  --text: #f3f4f6;
+  --text-muted: #8b92a5;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-text: #a5b4fc;
+  --green-bg: rgba(16, 185, 129, 0.14);
+  --green-text: #34d399;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --amber-text: #fbbf24;
+  --purple-bg: rgba(139, 92, 246, 0.16);
+  --purple-text: #c4b5fd;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --hover: #f3f4f6;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-text: #4338ca;
+  --green-bg: #dcfce7;
+  --green-text: #15803d;
+  --amber-bg: #fef3c7;
+  --amber-text: #b45309;
+  --purple-bg: #ede9fe;
+  --purple-text: #6d28d9;
+  --shadow: 0 14px 36px rgba(17, 24, 39, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brand-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+.brand-logo {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--accent); color: #fff; font-weight: 700;
+  display: grid; place-items: center; font-size: 13px;
+}
+.brand-name { font-weight: 600; font-size: 14px; flex: 1; letter-spacing: -0.01em; }
+.theme-toggle {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  width: 28px; height: 28px; border-radius: 7px; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--border-strong); }
+
+.cmd-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+.cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+kbd {
+  font-family: inherit; font-size: 11px; padding: 2px 5px;
+  border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.nav-list { display: flex; flex-direction: column; gap: 3px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  background: transparent; border: none; color: var(--text-muted);
+  padding: 8px 10px; border-radius: 7px; cursor: pointer;
+  font-size: 13.5px; font-weight: 500; text-align: left;
+}
+.nav-item:hover { background: var(--hover); color: var(--text); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent-text); }
+.nav-badge {
+  margin-left: auto; font-size: 11px; padding: 1px 7px;
+  border-radius: 99px; background: var(--surface-2); color: var(--text-muted);
+}
+
+.nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 8px 10px 0; }
+.team-list { display: flex; flex-direction: column; gap: 4px; }
+.team-item { display: flex; align-items: center; gap: 9px; padding: 6px 10px; color: var(--text-muted); font-size: 13px; }
+.dot { width: 8px; height: 8px; border-radius: 99px; }
+.dot.indigo { background: #6366f1; }
+.dot.emerald { background: #10b981; }
+
+.sidebar-footer {
+  margin-top: auto; display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
+}
+.avatar {
+  width: 30px; height: 30px; border-radius: 99px; background: var(--accent-soft);
+  color: var(--accent-text); font-weight: 600; font-size: 12px; display: grid; place-items: center;
+}
+.user-name { font-size: 13px; font-weight: 600; }
+.user-role { font-size: 11.5px; color: var(--text-muted); }
+
+.main-canvas { padding: 26px 34px; max-width: 1240px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.btn-primary, .btn-ghost {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+  border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit;
+}
+.btn-primary { background: var(--accent); color: #fff; border: 1px solid transparent; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary kbd { background: rgba(255,255,255,0.18); border-color: transparent; color: #fff; }
+.btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border-strong); background: var(--hover); }
+
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+}
+.chip:hover { color: var(--text); border-color: var(--border-strong); }
+.chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.quick-search {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  padding: 6px 12px; border-radius: 7px; font-size: 13px; width: 210px; outline: none;
+}
+.quick-search:focus { border-color: var(--accent); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.kpi-card, .chart-card, .table-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.kpi-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+.kpi-val-row { display: flex; align-items: baseline; gap: 10px; }
+.kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; }
+.delta { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--green-bg); color: var(--green-text); }
+.spark-svg { width: 100%; height: 42px; overflow: visible; }
+
+.chart-card { padding: 20px 22px; }
+.chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.chart-tooltip { font-size: 12px; color: var(--accent-text); background: var(--accent-soft); padding: 4px 10px; border-radius: 7px; font-weight: 600; }
+.main-chart { width: 100%; height: 150px; overflow: visible; }
+
+.table-head { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border); }
+.table-head h2 { font-size: 14.5px; font-weight: 600; }
+.table-count { font-size: 12px; color: var(--text-muted); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { font-size: 12px; font-weight: 500; color: var(--text-muted); padding: 11px 20px; border-bottom: 1px solid var(--border); }
+td { padding: 13px 20px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+tbody tr { cursor: pointer; transition: background 0.12s ease; }
+tbody tr:hover { background: var(--hover); }
+tbody tr:last-child td { border-bottom: none; }
+.mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; color: var(--text-muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+.pill.green { background: var(--green-bg); color: var(--green-text); }
+.pill.amber { background: var(--amber-bg); color: var(--amber-text); }
+.pill.purple { background: var(--purple-bg); color: var(--purple-text); }
+
+.drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.52); opacity: 0; pointer-events: none; transition: opacity 0.18s; z-index: 40; }
+.drawer-backdrop.open, .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; right: 0; height: 100vh; width: 390px; max-width: 92vw;
+  background: var(--surface); border-left: 1px solid var(--border); padding: 24px;
+  transform: translateX(100%); transition: transform 0.22s ease; z-index: 50;
+  display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; }
+.drawer-id { font-family: monospace; color: var(--text-muted); font-size: 13px; }
+.icon-close { background: transparent; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; }
+.drawer-title { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.drawer-props { display: grid; grid-template-columns: 100px 1fr; gap: 10px; padding: 14px 0; border-y: 1px solid var(--border); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 13px; }
+.prop-k { color: var(--text-muted); }
+.drawer-desc { color: var(--text-muted); font-size: 13.5px; line-height: 1.6; }
+.drawer-actions { margin-top: auto; display: flex; gap: 10px; }
+
+.modal-backdrop { display: grid; place-items: center; z-index: 60; }
+.modal-box { width: 480px; max-width: 92vw; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.hidden { display: none !important; }
+.cmd-input, .field-input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+.cmd-input:focus, .field-input:focus { border-color: var(--accent); }
+.cmd-results { display: flex; flex-direction: column; gap: 4px; }
+.cmd-opt { padding: 9px 11px; border-radius: 7px; cursor: pointer; display: flex; justify-content: space-between; font-size: 13.5px; }
+.cmd-opt:hover { background: var(--hover); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+@media (max-width: 860px) { .app-shell { grid-template-columns: 1fr; } .sidebar { display: none; } .kpi-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-logo" id="brandLogo">A</div>
+        <span class="brand-name" id="brandName">Acme Studio</span>
+        <button class="theme-toggle" id="themeToggle" title="Switch Dark (Linear) / Light (Stripe)">
+          <span id="themeIcon">☀</span>
+        </button>
+      </div>
+      <button class="cmd-trigger" id="cmdTrigger">
+        <span>Search or command...</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+        <button class="nav-item" data-view="projects"><span>◫</span> Projects <span class="nav-badge">5</span></button>
+        <button class="nav-item" data-view="payments"><span>◈</span> Payments</button>
+        <button class="nav-item" data-view="analytics"><span>∿</span> Analytics</button>
+      </nav>
+      <div class="nav-section">Teams</div>
+      <div class="team-list">
+        <div class="team-item"><span class="dot indigo"></span> Engineering</div>
+        <div class="team-item"><span class="dot emerald"></span> Design</div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="avatar">AM</div>
+        <div class="user-meta">
+          <div class="user-name">Alex Morgan</div>
+          <div class="user-role">Product Lead</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-canvas">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb" id="breadcrumb">All teams / Dashboard</div>
+          <h1 class="page-title" id="pageTitle">Product Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-ghost" id="switchStyleBtn">Light Mode (Stripe)</button>
+          <button class="btn-primary" id="newItemBtn">+ New Issue <kbd>C</kbd></button>
+        </div>
+      </header>
+
+      <section class="filter-bar" id="filterBar">
+        <div class="chip-group" id="statusChips">
+          <button class="chip active" data-filter="all">Status: All</button>
+          <button class="chip" data-filter="In Progress">In Progress</button>
+          <button class="chip" data-filter="Done">Done</button>
+          <button class="chip" data-filter="Review">Review</button>
+        </div>
+        <div class="filter-right">
+          <input type="text" class="quick-search" id="quickSearch" placeholder="Filter rows..." />
+        </div>
+      </section>
+
+      <section class="kpi-grid" id="kpiGrid"></section>
+      <section class="chart-card" id="chartCard"></section>
+      <section class="table-card">
+        <div class="table-head">
+          <h2 id="tableTitle">Active Issues</h2>
+          <span class="table-count" id="tableCount">5 items</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="tableThead"></thead>
+            <tbody id="tableTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer">
+    <div class="drawer-head">
+      <span class="drawer-id" id="drawerId">LIN-204</span>
+      <button class="icon-close" id="closeDrawer">✕</button>
+    </div>
+    <h3 class="drawer-title" id="drawerTitle"></h3>
+    <div class="drawer-props" id="drawerProps"></div>
+    <p class="drawer-desc" id="drawerDesc"></p>
+    <div class="drawer-actions">
+      <button class="btn-primary" id="cycleStatusBtn">Advance Status</button>
+      <button class="btn-ghost" id="closeDrawerBtn">Close</button>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="cmdModal">
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Type a command or search views (dark, light, payments, new)..." />
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+    <div class="modal-box hidden" id="newModal">
+      <h3 class="modal-title">Create New Issue</h3>
+      <input type="text" id="newTitleInput" class="field-input" placeholder="Issue title (e.g. Build webhook retry UI)" />
+      <div class="field-row">
+        <select id="newPriorityInput" class="field-input">
+          <option value="High">Priority: High</option>
+          <option value="Urgent">Priority: Urgent</option>
+          <option value="Medium">Priority: Medium</option>
+          <option value="Low">Priority: Low</option>
+        </select>
+        <select id="newStatusInput" class="field-input">
+          <option value="In Progress">Status: In Progress</option>
+          <option value="Review">Status: Review</option>
+          <option value="Done">Status: Done</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="cancelNewBtn">Cancel</button>
+        <button class="btn-primary" id="saveNewBtn">Create Issue</button>
+      </div>
+    </div>
+  </div>
+  <script>
+const state = {
+  theme: "dark",
+  view: "overview",
+  filter: "all",
+  search: "",
+  activeRowId: null,
+  issues: [
+    { id: "LIN-204", title: "Implement keyboard command palette", status: "In Progress", priority: "High", assignee: "Sarah K.", updated: "2h ago", desc: "Add instant ⌘K navigation across views, theme toggles, and quick issue creation with keyboard shortcuts." },
+    { id: "LIN-205", title: "Refine dark mode contrast tokens", status: "Done", priority: "Medium", assignee: "David L.", updated: "4h ago", desc: "Audit border luminance and badge contrast ratios to meet AA accessibility across dark and light workspaces." },
+    { id: "LIN-206", title: "Optimize real-time sync engine", status: "In Progress", priority: "Urgent", assignee: "Elena R.", updated: "1d ago", desc: "Reduce delta payload size by 40% and introduce optimistic UI state reconciliation for large issue lists." },
+    { id: "LIN-207", title: "Add webhook retry backoff", status: "Review", priority: "Medium", assignee: "Marc T.", updated: "1d ago", desc: "Exponential retry policy with dead-letter queue logging and status visibility in workspace settings." },
+    { id: "LIN-208", title: "Update API rate limit headers", status: "Done", priority: "Low", assignee: "Sarah K.", updated: "2d ago", desc: "Expose X-RateLimit-Remaining and reset timestamps consistently across all v2 REST endpoints." }
+  ],
+  payments: [
+    { id: "INV-881", title: "Acme Labs", plan: "Enterprise", amount: "$2,400.00", status: "Paid", updated: "May 28, 2026", desc: "Annual Enterprise workspace renewal — 25 seats, priority SLA, custom SSO enabled." },
+    { id: "INV-880", title: "Jordan Drake", plan: "Pro", amount: "$890.00", status: "Paid", updated: "May 27, 2026", desc: "Pro team subscription including unlimited analytics exports and API access." },
+    { id: "INV-879", title: "Nova Tech", plan: "Enterprise", amount: "$1,250.00", status: "Active", updated: "May 25, 2026", desc: "Quarterly Enterprise billing cycle with automated Stripe invoicing." },
+    { id: "INV-878", title: "Sarah Miller", plan: "Growth", amount: "$450.00", status: "Pending", updated: "May 24, 2026", desc: "Awaiting bank transfer confirmation for Growth workspace upgrade." }
+  ],
+  volumeSeries: [
+    { label: "May 1", val: 21400 }, { label: "May 8", val: 26800 },
+    { label: "May 15", val: 31200 }, { label: "May 22", val: 41600 },
+    { label: "May 26", val: 44100 }, { label: "May 29", val: 48920 }
+  ]
+};
+
+const pillClass = (s) => (s === "Done" || s === "Paid" ? "green" : s === "Review" || s === "Active" ? "purple" : "amber");
+
+function sparkSvg(points) {
+  const max = Math.max(...points), min = Math.min(...points);
+  const coords = points.map((p, i) => {
+    const x = (i / (points.length - 1)) * 240;
+    const y = 36 - ((p - min) / (max - min || 1)) * 28;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return `<svg class="spark-svg" viewBox="0 0 240 42" preserveAspectRatio="none">
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" points="${coords}" />
+  </svg>`;
+}
+
+function renderKPIs() {
+  const isPay = state.view === "payments";
+  const cards = isPay
+    ? [
+        { label: "Net Volume", val: "$48,920", delta: "+12.4%", pts: [22, 26, 29, 36, 41, 49] },
+        { label: "Active Customers", val: "124", delta: "+6.2%", pts: [96, 102, 108, 114, 120, 124] },
+        { label: "Invoice Success", val: "98.6%", delta: "+1.1%", pts: [95, 96, 97, 97.5, 98, 98.6] }
+      ]
+    : [
+        { label: "Monthly Revenue", val: "$128,400", delta: "+12.4%", pts: [70, 82, 79, 98, 104, 128] },
+        { label: "Sprint Velocity", val: "94.2%", delta: "+3.8%", pts: [81, 88, 86, 92, 90, 94] },
+        { label: "Active Issues", val: String(1837 + state.issues.length), delta: "+8.1%", pts: [1620, 1690, 1680, 1740, 1790, 1842] }
+      ];
+  document.getElementById("kpiGrid").innerHTML = cards.map((c) => `
+    <div class="kpi-card">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val-row"><span class="kpi-val">${c.val}</span><span class="delta">${c.delta}</span></div>
+      ${sparkSvg(c.pts)}
+    </div>`).join("");
+}
+
+function renderChart() {
+  const card = document.getElementById("chartCard");
+  if (state.view === "projects") { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const pts = state.volumeSeries;
+  const max = 52000;
+  const coords = pts.map((p, i) => ({ x: 24 + (i / (pts.length - 1)) * 752, y: 126 - (p.val / max) * 102, ...p }));
+  const line = coords.map((c) => `${c.x},${c.y}`).join(" ");
+  const area = `24,132 ${line} 776,132`;
+  card.innerHTML = `
+    <div class="chart-header">
+      <div><div class="kpi-label">Net Volume (Last 30 days)</div><div class="kpi-val">$48,920 <span class="delta">+12.4%</span></div></div>
+      <div class="chart-tooltip" id="chartTooltip">May 29 · $48,920</div>
+    </div>
+    <svg class="main-chart" viewBox="0 0 800 148" preserveAspectRatio="none">
+      <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.26" />
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+      </linearGradient></defs>
+      <polygon points="${area}" fill="url(#areaGrad)" />
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${line}" />
+      ${coords.map((c) => `<circle cx="${c.x}" cy="${c.y}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" class="chart-dot" data-label="${c.label}" data-val="$${c.val.toLocaleString()}" style="cursor:pointer"/>`).join("")}
+    </svg>`;
+  card.querySelectorAll(".chart-dot").forEach((dot) => {
+    dot.addEventListener("mouseenter", () => {
+      document.getElementById("chartTooltip").textContent = `${dot.dataset.label} · ${dot.dataset.val}`;
+    });
+  });
+}
+
+function renderTable() {
+  const isPay = state.view === "payments";
+  const rows = (isPay ? state.payments : state.issues).filter((r) => {
+    const matchFilter = state.filter === "all" || r.status === state.filter;
+    const q = state.search.trim().toLowerCase();
+    const matchQ = !q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+    return matchFilter && matchQ;
+  });
+  document.getElementById("tableTitle").textContent = isPay ? "Recent Transactions" : "Active Issues";
+  document.getElementById("tableCount").textContent = `${rows.length} items`;
+  document.getElementById("tableThead").innerHTML = isPay
+    ? "<tr><th>ID</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr>"
+    : "<tr><th>ID</th><th>Issue Title</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Updated</th></tr>";
+  document.getElementById("tableTbody").innerHTML = rows.map((r) => isPay
+    ? `<tr data-id="${r.id}"><td class="mono">${r.id}</td><td><b>${r.title}</b></td><td><span class="pill purple">${r.plan}</span></td><td>${r.amount}</td><td><span class="pill ${pillClass(r.status)}">${r.status}</span></td><td class="mono">${r.updated}</td></tr>`
+    : `<tr data-id="${r.id}"><td class="mono">${r.id}</td><td><b>${r.title}</b></td><td><span class="pill ${pillClass(r.status)}">● ${r.status}</span></td><td>${r.priority}</td><td>${r.assignee}</td><td class="mono">${r.updated}</td></tr>`
+  ).join("");
+  document.querySelectorAll("#tableTbody tr").forEach((tr) => tr.addEventListener("click", () => openDrawer(tr.dataset.id)));
+}
+
+function renderFilterChips() {
+  const list = state.view === "payments" ? ["all", "Paid", "Active", "Pending"] : ["all", "In Progress", "Done", "Review"];
+  document.getElementById("statusChips").innerHTML = list.map((f) =>
+    `<button class="chip ${state.filter === f ? "active" : ""}" data-filter="${f}">${f === "all" ? "Status: All" : f}</button>`
+  ).join("");
+  document.querySelectorAll("#statusChips .chip").forEach((b) => b.addEventListener("click", () => {
+    state.filter = b.dataset.filter;
+    renderFilterChips();
+    renderTable();
+  }));
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeIcon").textContent = theme === "dark" ? "☀" : "☾";
+  document.getElementById("brandName").textContent = theme === "dark" ? "Acme Studio" : "Pulse";
+  document.getElementById("brandLogo").textContent = theme === "dark" ? "A" : "P";
+  document.getElementById("switchStyleBtn").textContent = theme === "dark" ? "Light Mode (Stripe)" : "Dark Mode (Linear)";
+}
+
+function setView(view) {
+  state.view = view; state.filter = "all";
+  const meta = { overview: ["All teams / Dashboard", "Product Overview"], projects: ["Workspace / Engineering", "Active Projects"], payments: ["Pulse / Billing", "Payments & Volume"], analytics: ["Pulse / Reports", "Growth Analytics"] }[view];
+  document.getElementById("breadcrumb").textContent = meta[0];
+  document.getElementById("pageTitle").textContent = meta[1];
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  renderFilterChips(); renderKPIs(); renderChart(); renderTable();
+}
+
+function openDrawer(id) {
+  const row = [...state.issues, ...state.payments].find((r) => r.id === id);
+  if (!row) return;
+  state.activeRowId = id;
+  document.getElementById("drawerId").textContent = row.id;
+  document.getElementById("drawerTitle").textContent = row.title;
+  document.getElementById("drawerDesc").textContent = row.desc;
+  document.getElementById("drawerProps").innerHTML = `
+    <span class="prop-k">Status</span><span><span class="pill ${pillClass(row.status)}">${row.status}</span></span>
+    <span class="prop-k">${row.plan ? "Plan" : "Priority"}</span><span>${row.plan || row.priority}</span>
+    <span class="prop-k">${row.amount ? "Amount" : "Assignee"}</span><span>${row.amount || row.assignee}</span>
+    <span class="prop-k">Updated</span><span>${row.updated}</span>`;
+  document.getElementById("drawerBackdrop").classList.add("open");
+  document.getElementById("detailDrawer").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("drawerBackdrop").classList.remove("open");
+  document.getElementById("detailDrawer").classList.remove("open");
+}
+
+function openModal(which) {
+  document.getElementById("modalBackdrop").classList.add("open");
+  document.getElementById("cmdModal").classList.toggle("hidden", which !== "cmd");
+  document.getElementById("newModal").classList.toggle("hidden", which !== "new");
+  if (which === "cmd") { document.getElementById("cmdInput").value = ""; renderCmds(""); document.getElementById("cmdInput").focus(); }
+  else { document.getElementById("newTitleInput").value = ""; document.getElementById("newTitleInput").focus(); }
+}
+
+function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+const commands = [
+  { label: "Switch to Dark Mode (Linear)", run: () => setTheme("dark") },
+  { label: "Switch to Light Mode (Stripe / Notion)", run: () => setTheme("light") },
+  { label: "Go to Product Overview", run: () => setView("overview") },
+  { label: "Go to Payments & Net Volume", run: () => setView("payments") },
+  { label: "Create New Issue", run: () => openModal("new") }
+];
+
+function renderCmds(q) {
+  const res = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("cmdResults").innerHTML = res.map((c, i) => `<div class="cmd-opt" data-i="${i}"><span>${c.label}</span><kbd>↵</kbd></div>`).join("");
+  document.querySelectorAll(".cmd-opt").forEach((el) => el.addEventListener("click", () => { closeModal(); res[Number(el.dataset.i)].run(); }));
+}
+
+document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+document.getElementById("themeToggle").addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
+document.getElementById("switchStyleBtn").addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
+document.getElementById("quickSearch").addEventListener("input", (e) => { state.search = e.target.value; renderTable(); });
+document.getElementById("cmdTrigger").addEventListener("click", () => openModal("cmd"));
+document.getElementById("newItemBtn").addEventListener("click", () => openModal("new"));
+document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+document.getElementById("cancelNewBtn").addEventListener("click", closeModal);
+document.getElementById("modalBackdrop").addEventListener("click", (e) => { if (e.target.id === "modalBackdrop") closeModal(); });
+document.getElementById("cmdInput").addEventListener("input", (e) => renderCmds(e.target.value));
+document.getElementById("saveNewBtn").addEventListener("click", () => {
+  const title = document.getElementById("newTitleInput").value.trim();
+  if (!title) return;
+  state.issues.unshift({ id: `LIN-${209 + state.issues.length}`, title, status: document.getElementById("newStatusInput").value, priority: document.getElementById("newPriorityInput").value, assignee: "Alex M.", updated: "Just now", desc: "Created live during interactive workspace demo." });
+  closeModal(); setView("overview");
+});
+document.getElementById("cycleStatusBtn").addEventListener("click", () => {
+  const order = ["In Progress", "Review", "Done"];
+  const item = state.issues.find((x) => x.id === state.activeRowId);
+  if (item) { item.status = order[(order.indexOf(item.status) + 1) % order.length]; renderTable(); openDrawer(item.id); }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openModal("cmd"); }
+  else if (e.key === "Escape") { closeModal(); closeDrawer(); }
+  else if (e.key.toLowerCase() === "c" && document.activeElement.tagName !== "INPUT") { openModal("new"); }
+});
+
+setTheme("dark");
+setView("overview");
+
+</script>
+</body>
+</html>
